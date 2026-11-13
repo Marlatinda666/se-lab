@@ -7,31 +7,43 @@ skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 hide circle
+
 title 二手交易系统 用例图
 
 left to right direction
 skinparam packageStyle rectangle
+skinparam nodesep 18
+skinparam ranksep 42
 
 actor "买家" as B
 actor "卖家" as S
 actor "管理员" as A
 
-rectangle "二手交易系统" {
+rectangle "买家功能" {
   usecase "注册 / 登录" as UC01
   usecase "多条件查询商品" as UC02
   usecase "查看商品详情" as UC03
   usecase "发起预约" as UC04
   usecase "取消预约" as UC05
   usecase "确认交易完成" as UC06
+}
+
+rectangle "卖家功能" {
   usecase "创建 / 编辑草稿" as UC07
   usecase "提交审核" as UC08
   usecase "修改已发布商品" as UC09
   usecase "下架商品" as UC10
   usecase "确认 / 拒绝预约" as UC11
+}
+
+rectangle "管理员功能" {
   usecase "审核商品" as UC12
   usecase "违规下架处理" as UC13
   usecase "查看统计汇总" as UC14
   usecase "查询操作日志" as UC15
+}
+
+rectangle "公共校验" {
   usecase "校验商品唯一有效预约" as UC16
   usecase "拒绝重复提交" as UC17
 }
@@ -56,8 +68,8 @@ A --> UC13
 A --> UC14
 A --> UC15
 
-UC04 ..> UC16 : <<include>>
-UC04 ..> UC17 : <<include>>
-UC11 ..> UC17 : <<include>>
-UC10 ..> UC05 : <<include>>\n有预约时须先取消
+UC04 ..> UC16 : include
+UC04 ..> UC17 : include
+UC11 ..> UC17 : include
+UC10 ..> UC05 : include\n有预约须先取消
 @enduml
