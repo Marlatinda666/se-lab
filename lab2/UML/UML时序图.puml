@@ -1,0 +1,53 @@
+@startuml UML时序图
+!pragma layout smetana
+skinparam dpi 180
+skinparam backgroundColor white
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide circle
+
+title 二手交易系统 时序图：并发预约与重复提交
+
+actor "买家 A" as A
+actor "买家 B" as B
+participant "浏览器" as WEB
+participant "API 网关" as GW
+participant "预约交易服务" as RS
+participant "商品服务" as PS
+database "MySQL" as DB
+participant "日志审计服务" as LS
+
+A -> WEB : 点击「预约」
+WEB -> GW : POST /reservations\n(幂等键, 商品版本号)
+GW -> RS : 转发（携带用户身份）
+
+RS -> DB : 查询幂等键是否已存在
+alt 幂等键已存在
+  DB --> RS : 命中历史记录
+  RS --> A : 返回首次结果（不新增）
+else 首次提交
+  RS -> DB : BEGIN
+  RS -> PS : 校验商品状态 = 已发布
+  PS --> RS : 状态与版本号
+  RS -> DB : SELECT ... FOR UPDATE 商品行
+  RS -> DB : INSERT 预约\n(唯一索引: product_id + active)
+  alt 唯一索引冲突
+    DB --> RS : Duplicate Key
+    RS -> DB : ROLLBACK
+    RS --> A : 409 商品已被预约
+  else 写入成功
+    RS -> PS : 商品状态 → 已预约
+    RS -> DB : COMMIT
+    RS -> LS : 记录预约日志（含前后状态）
+    RS --> A : 201 预约成功
+  end
+end
+
+B -> GW : 同时发起预约
+GW -> RS : 转发
+RS -> DB : SELECT ... FOR UPDATE（等待行锁）
+DB --> RS : 商品已被预约
+RS --> B : 409 商品已被预约（未写入）
+@enduml

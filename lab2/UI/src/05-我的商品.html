@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>我的商品</title><style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root{
+  --primary:#2563eb; --primary-dark:#1d4ed8; --primary-soft:#eff4ff;
+  --bg:#f5f7fb; --card:#ffffff; --text:#111827; --muted:#6b7280;
+  --border:#e5e7eb; --success:#16a34a; --success-soft:#e8f7ee;
+  --warn:#d97706; --warn-soft:#fef3e2; --danger:#dc2626; --danger-soft:#fdeceb;
+  --info:#0891b2; --info-soft:#e6f6fa;
+}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  background:var(--bg); color:var(--text); width:1440px; height:900px; overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+.titlebar{display:flex;align-items:center;justify-content:space-between;height:56px;
+  padding:0 24px;background:#fff;border-bottom:1px solid var(--border);}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;}
+.logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#60a5fa);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.nav{display:flex;gap:26px;font-size:14px;color:var(--muted);}
+.nav .on{color:var(--primary);font-weight:600;position:relative;}
+.nav .on::after{content:"";position:absolute;left:0;right:0;bottom:-19px;height:2px;background:var(--primary);}
+.user{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);}
+.avatar{width:30px;height:30px;border-radius:50%;background:#dbeafe;color:#1d4ed8;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;}
+.shell{display:flex;height:844px;}
+.side{width:216px;background:#fff;border-right:1px solid var(--border);padding:18px 12px;}
+.side .group{font-size:11px;color:#9ca3af;padding:14px 12px 8px;letter-spacing:.5px;}
+.side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;
+  font-size:14px;color:#374151;text-decoration:none;margin-bottom:2px;}
+.side a.on{background:var(--primary-soft);color:var(--primary);font-weight:600;}
+.side .ico{width:18px;text-align:center;opacity:.85;}
+.main{flex:1;padding:22px 28px;overflow:hidden;}
+h1.page{font-size:20px;font-weight:700;margin-bottom:4px;}
+.sub{font-size:13px;color:var(--muted);margin-bottom:18px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;}
+.row{display:flex;gap:16px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;
+  padding:0 16px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid transparent;
+  background:var(--primary);color:#fff;cursor:pointer;}
+.btn.ghost{background:#fff;border-color:var(--border);color:#374151;}
+.btn.danger{background:#fff;border-color:#f4c7c3;color:var(--danger);}
+.btn.sm{height:30px;padding:0 12px;font-size:12px;border-radius:7px;}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;
+  font-size:12px;font-weight:600;}
+.b-green{background:var(--success-soft);color:var(--success);}
+.b-blue{background:var(--primary-soft);color:var(--primary);}
+.b-warn{background:var(--warn-soft);color:var(--warn);}
+.b-grey{background:#f3f4f6;color:#6b7280;}
+.b-red{background:var(--danger-soft);color:var(--danger);}
+.b-cyan{background:var(--info-soft);color:var(--info);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:12px 14px;
+  border-bottom:1px solid var(--border);background:#fafbfd;}
+td{padding:13px 14px;border-bottom:1px solid #f1f3f7;color:#374151;}
+tr:last-child td{border-bottom:none;}
+.field{margin-bottom:14px;}
+.label{font-size:13px;color:#374151;margin-bottom:6px;font-weight:600;}
+.input{width:100%;height:38px;border:1px solid var(--border);border-radius:8px;padding:0 12px;
+  font-size:13px;color:#111827;background:#fff;display:flex;align-items:center;}
+.input.ph{color:#9ca3af;}
+.hint{font-size:12px;color:#9ca3af;margin-top:6px;}
+</style></head><body><div class="titlebar">
+  <div class="brand"><div class="logo">二</div>校园二手</div>
+  <div class="nav"><span class="">首页</span><span class="on">商品</span><span class="">我的预约</span><span class="">消息</span></div>
+  <div class="user"><span>卖家</span><div class="avatar">王</div></div>
+</div><div class="shell"><div class="side"><div class="group">常用</div><a class=""><span class="ico">＋</span>发布商品</a><a class="on"><span class="ico">▦</span>我的商品</a><a class=""><span class="ico">✉</span>预约处理</a><div class="group">账户</div><a class=""><span class="ico">☺</span>个人资料</a><a class=""><span class="ico">◔</span>消息通知</a></div>
+<div class="main">
+  <div class="page">我的商品</div>
+  <div class="sub">草稿、待审核、已发布、已预约、已成交、已下架全覆盖</div>
+  <div style="display:flex;gap:10px;margin-bottom:16px;font-size:13px;">
+    <span style="padding:6px 14px;border-radius:16px;background:#2563eb;color:#fff;">全部 12</span>
+    <span style="padding:6px 14px;border-radius:16px;background:#fff;border:1px solid #e5e7eb;color:#374151;">草稿 1</span>
+    <span style="padding:6px 14px;border-radius:16px;background:#fff;border:1px solid #e5e7eb;color:#374151;">待审核 1</span>
+    <span style="padding:6px 14px;border-radius:16px;background:#fff;border:1px solid #e5e7eb;color:#374151;">已发布 6</span>
+    <span style="padding:6px 14px;border-radius:16px;background:#fff;border:1px solid #e5e7eb;color:#374151;">已预约 2</span>
+    <span style="padding:6px 14px;border-radius:16px;background:#fff;border:1px solid #e5e7eb;color:#374151;">已成交 2</span>
+  </div>
+  <div class="card" style="overflow:hidden;">
+    <table><thead><tr><th>商品</th><th>分类</th><th>价格</th><th>状态</th><th>预约情况</th>
+      <th>更新时间</th><th>操作</th></tr></thead><tbody><tr><td style="font-weight:600;">罗技 MX Master 3S 鼠标</td><td>数码外设</td>
+    <td style="color:#dc2626;font-weight:600;">¥399</td>
+    <td><span class="badge b-green">已发布</span></td><td style="color:#6b7280;">2 次预约</td>
+    <td style="color:#9ca3af;">2026-11-06 13:20</td>
+    <td><span style="color:#2563eb;margin-right:12px;">编辑</span>
+        <span style="color:#2563eb;margin-right:12px;">下架</span>
+        <span style="color:#9ca3af;">查看</span></td></tr><tr><td style="font-weight:600;">美的 6L 迷你洗衣机</td><td>生活电器</td>
+    <td style="color:#dc2626;font-weight:600;">¥260</td>
+    <td><span class="badge b-blue">已预约</span></td><td style="color:#6b7280;">1 条有效预约</td>
+    <td style="color:#9ca3af;">2026-11-05 19:02</td>
+    <td><span style="color:#2563eb;margin-right:12px;">编辑</span>
+        <span style="color:#2563eb;margin-right:12px;">下架</span>
+        <span style="color:#9ca3af;">查看</span></td></tr><tr><td style="font-weight:600;">《算法导论》第三版</td><td>教材书籍</td>
+    <td style="color:#dc2626;font-weight:600;">¥45</td>
+    <td><span class="badge b-warn">待审核</span></td><td style="color:#6b7280;">—</td>
+    <td style="color:#9ca3af;">2026-11-06 14:10</td>
+    <td><span style="color:#2563eb;margin-right:12px;">编辑</span>
+        <span style="color:#2563eb;margin-right:12px;">下架</span>
+        <span style="color:#9ca3af;">查看</span></td></tr><tr><td style="font-weight:600;">宿舍折叠书桌 80cm</td><td>家具</td>
+    <td style="color:#dc2626;font-weight:600;">¥35</td>
+    <td><span class="badge b-red">已驳回</span></td><td style="color:#6b7280;">原因：图片模糊</td>
+    <td style="color:#9ca3af;">2026-11-04 10:30</td>
+    <td><span style="color:#2563eb;margin-right:12px;">编辑</span>
+        <span style="color:#2563eb;margin-right:12px;">下架</span>
+        <span style="color:#9ca3af;">查看</span></td></tr><tr><td style="font-weight:600;">Nintendo Switch OLED</td><td>数码外设</td>
+    <td style="color:#dc2626;font-weight:600;">¥1580</td>
+    <td><span class="badge b-grey">已成交</span></td><td style="color:#6b7280;">成交 2026-10-28</td>
+    <td style="color:#9ca3af;">2026-10-20 09:15</td>
+    <td><span style="color:#2563eb;margin-right:12px;">编辑</span>
+        <span style="color:#2563eb;margin-right:12px;">下架</span>
+        <span style="color:#9ca3af;">查看</span></td></tr></tbody></table>
+  </div>
+</div></div></body></html>

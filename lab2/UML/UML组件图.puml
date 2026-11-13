@@ -1,0 +1,67 @@
+@startuml UML组件图
+!pragma layout smetana
+skinparam dpi 180
+skinparam backgroundColor white
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide circle
+
+title 二手交易系统 组件图（模块划分与交互）
+
+package "表现层" {
+  [买家 / 卖家 Web 前端] as FE1
+  [管理员后台] as FE2
+}
+
+package "接入层" {
+  [API 网关\n认证 · 鉴权 · 限流] as GW
+}
+
+package "应用层" {
+  [用户服务\n注册登录 / 角色权限] as US
+  [商品服务\n草稿 / 发布 / 修改 / 下架] as PS
+  [审核服务\n审核通过 / 驳回 / 违规处理] as AS
+  [预约交易服务\n预约 / 确认 / 完成] as RS
+  [查询统计服务\n多条件查询 / 统计汇总] as QS
+  [日志审计服务\n操作留痕 / 归档查询] as LS
+}
+
+package "基础设施" {
+  database "MySQL 8.0\n业务库" as DB
+  [对象存储\n商品图片] as OSS
+  [定时任务\n超时自动完成] as CRON
+  [缓存 Redis] as CACHE
+}
+
+FE1 --> GW : HTTPS
+FE2 --> GW : HTTPS
+
+GW --> US
+GW --> PS
+GW --> AS
+GW --> RS
+GW --> QS
+
+US --> DB
+PS --> DB
+AS --> DB
+RS --> DB
+QS --> CACHE : 读缓存
+
+RS ..> PS : 联动商品状态
+RS ..> LS : 记录预约/成交
+AS ..> PS : 审核结果驱动状态
+AS ..> LS : 记录审核/违规
+
+PS --> OSS : 图片读写
+CRON --> RS : 48 小时计时
+CRON --> DB
+AS ..> US : 校验角色
+
+note right of RS
+  同一商品仅允许一条有效预约：
+  通过数据库唯一索引 + 乐观锁版本号保证
+end note
+@enduml

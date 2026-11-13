@@ -1,0 +1,145 @@
+@startuml UML类图
+!pragma layout smetana
+skinparam dpi 180
+skinparam backgroundColor white
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide circle
+
+title 二手交易系统 类图（领域模型）
+
+package "用户与权限" {
+  class 用户 {
+    - id : Long
+    - 手机号 : String
+    - 邮箱 : String
+    - 密码哈希 : String
+    - 昵称 : String
+    - 角色 : Role
+    - 状态 : AccountStatus
+    - 创建时间 : DateTime
+    + 注册()
+    + 登录()
+    + 修改密码()
+  }
+  enum Role {
+    买家
+    卖家
+    管理员
+  }
+  enum AccountStatus {
+    正常
+    已锁定
+  }
+}
+
+package "商品管理" {
+  class 商品 {
+    - id : Long
+    - 标题 : String
+    - 描述 : Text
+    - 价格 : Decimal
+    - 分类 : Category
+    - 状态 : ProductStatus
+    - 版本号 : Integer
+    - 卖家 : 用户
+    + 保存草稿()
+    + 提交审核()
+    + 修改信息()
+    + 下架()
+    + 修改状态()
+  }
+  class 商品图片 {
+    - id : Long
+    - 序号 : Integer
+    - 地址 : String
+    - 大小 : Integer
+    - 格式 : String
+  }
+  class 审核记录 {
+    - id : Long
+    - 结果 : AuditResult
+    - 原因 : String
+    - 审核人 : 用户
+    - 审核时间 : DateTime
+  }
+  enum ProductStatus {
+    草稿
+    待审核
+    已驳回
+    已发布
+    已预约
+    已成交
+    已下架
+    违规下架
+  }
+  enum AuditResult {
+    通过
+    驳回
+  }
+  class 分类 {
+    - id : Long
+    - 名称 : String
+    - 父分类 : Category
+  }
+}
+
+package "预约与交易" {
+  class 预约 {
+    - id : Long
+    - 买家 : 用户
+    - 商品 : 商品
+    - 联系方式 : String
+    - 交付方式 : String
+    - 状态 : ReservationStatus
+    - 取消原因 : String
+    - 幂等键 : String
+    - 创建时间 : DateTime
+    + 发起()
+    + 取消()
+    + 卖家确认()
+    + 卖家拒绝()
+    + 请求完成()
+    + 自动完成()
+  }
+  enum ReservationStatus {
+    待确认
+    已确认
+    已取消
+    已拒绝
+    已完成
+  }
+}
+
+package "审计与通知" {
+  class 操作日志 {
+    - id : Long
+    - 操作人 : 用户
+    - 对象类型 : String
+    - 对象ID : Long
+    - 动作 : String
+    - 前状态 : String
+    - 后状态 : String
+    - 发生时间 : DateTime
+  }
+  class 通知 {
+    - id : Long
+    - 接收人 : 用户
+    - 类型 : String
+    - 内容 : String
+    - 已读 : Boolean
+  }
+}
+
+用户 "1" --> "*" 商品 : 发布
+商品 "1" *-- "1..9" 商品图片 : 包含
+商品 "1" --> "*" 审核记录 : 审核历史
+审核记录 "*" --> "1" 用户 : 审核人
+商品 "1" --> "*" 分类 : 归属
+用户 "1" --> "*" 预约 : 发起
+商品 "1" --> "0..1" 预约 : 当前有效
+用户 "1" --> "*" 操作日志 : 操作人
+用户 "1" --> "*" 通知 : 接收
+@enduml
