@@ -129,12 +129,8 @@ Result<Reservation> ReservationService::Cancel(Id operator_id,
   log_->Append(operator_id, "reservation", reservation_id, "取消预约", from,
                "已取消");
 
-  Status linked = products_->ApplyReservationStatus(
-      reservation->product_id, ProductStatus::kPublished, "释放商品", operator_id);
-  if (!linked.ok) {
-    return Result<Reservation>::Failure(linked.code, linked.message);
-  }
-  return Result<Reservation>::Success(*reservation);
+  return ApplyProductStatus(reservation, ProductStatus::kPublished, "释放商品",
+                            operator_id);
 }
 
 Result<Reservation> ReservationService::Confirm(Id operator_id,
@@ -152,7 +148,6 @@ Result<Reservation> ReservationService::Confirm(Id operator_id,
                                         "只有待确认的预约可以确认");
   }
   reservation->status = ReservationStatus::kConfirmed;
-  reservation->confirmed_at = clock_->NowSeconds();
   log_->Append(operator_id, "reservation", reservation_id, "卖家确认", "待确认",
                "已确认");
   return Result<Reservation>::Success(*reservation);
@@ -182,12 +177,8 @@ Result<Reservation> ReservationService::Reject(Id operator_id,
   log_->Append(operator_id, "reservation", reservation_id, "卖家拒绝", "待确认",
                "已拒绝");
 
-  Status linked = products_->ApplyReservationStatus(
-      reservation->product_id, ProductStatus::kPublished, "释放商品", operator_id);
-  if (!linked.ok) {
-    return Result<Reservation>::Failure(linked.code, linked.message);
-  }
-  return Result<Reservation>::Success(*reservation);
+  return ApplyProductStatus(reservation, ProductStatus::kPublished, "释放商品",
+                            operator_id);
 }
 
 Result<Reservation> ReservationService::Complete(Id operator_id,
@@ -209,12 +200,8 @@ Result<Reservation> ReservationService::Complete(Id operator_id,
   log_->Append(operator_id, "reservation", reservation_id, "买家确认完成",
                "已确认", "已完成");
 
-  Status linked = products_->ApplyReservationStatus(
-      reservation->product_id, ProductStatus::kSold, "成交", operator_id);
-  if (!linked.ok) {
-    return Result<Reservation>::Failure(linked.code, linked.message);
-  }
-  return Result<Reservation>::Success(*reservation);
+  return ApplyProductStatus(reservation, ProductStatus::kSold, "成交",
+                            operator_id);
 }
 
 Result<Reservation> ReservationService::RequestComplete(Id operator_id,
@@ -286,6 +273,19 @@ int ReservationService::AutoCompleteTick() {
     }
   }
   return completed;
+}
+
+// 预约状态变更后联动商品状态，三处收尾逻辑共用，避免三份重复代码。
+Result<Reservation> ReservationService::ApplyProductStatus(
+    Reservation* reservation, ProductStatus target, const std::string& action,
+    Id operator_id) {
+  Status linked =
+      products_->ApplyReservationStatus(reservation->product_id, target, action,
+                                        operator_id);
+  if (!linked.ok) {
+    return Result<Reservation>::Failure(linked.code, linked.message);
+  }
+  return Result<Reservation>::Success(*reservation);
 }
 
 const Reservation* ReservationService::Get(Id reservation_id) const {

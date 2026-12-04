@@ -11,14 +11,9 @@ namespace trade {
 
 namespace {
 
-bool IsOwner(const Database& db, Id product_id, Id user_id) {
-  const Product* product = db.FindProduct(product_id);
-  return product != nullptr && product->seller_id == user_id;
-}
-
 bool IsAdmin(const Database& db, Id user_id) {
   const User* user = db.FindUser(user_id);
-  return user != nullptr && user->role == Role::kAdmin;
+  return user != nullptr && UserService::HasRole(*user, Role::kAdmin);
 }
 
 // 必填字段检查，返回缺失字段名；为空表示通过。
@@ -115,7 +110,6 @@ Status ProductService::AddImage(Id operator_id, Id product_id,
   ProductImage image;
   image.id = db_->NextId();
   image.product_id = product_id;
-  image.sequence = static_cast<int>(product->images.size());
   image.url = url;
   image.size_bytes = size_bytes;
   image.format = format;

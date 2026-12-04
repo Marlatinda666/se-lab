@@ -41,7 +41,6 @@ struct AppContext {
   Database db;
   SystemClock system_clock;
   const Clock* clock{&system_clock};
-  LogService* log{nullptr};
 
   explicit AppContext(const Clock* custom = nullptr) {
     if (custom != nullptr) {
@@ -174,6 +173,11 @@ class ReservationService {
   const Reservation* Get(Id reservation_id) const;
 
  private:
+  Result<Reservation> ApplyProductStatus(Reservation* reservation,
+                                         ProductStatus target,
+                                         const std::string& action,
+                                         Id operator_id);
+
   Database* db_;
   const Clock* clock_;
   LogService* log_;

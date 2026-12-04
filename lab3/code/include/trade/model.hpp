@@ -4,10 +4,7 @@
 #ifndef LAB3_CODE_INCLUDE_TRADE_MODEL_HPP_
 #define LAB3_CODE_INCLUDE_TRADE_MODEL_HPP_
 
-#include <algorithm>
 #include <cstdint>
-#include <map>
-#include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -47,7 +44,6 @@ struct User {
 struct ProductImage {
   Id id{0};
   Id product_id{0};
-  int sequence{0};
   std::string url;
   std::int64_t size_bytes{0};
   std::string format;  // "jpg" 或 "png"
@@ -92,7 +88,6 @@ struct Reservation {
   std::string cancel_reason;
   std::string idempotency_key;  // 幂等键（REQ-019）
   std::int64_t created_at{0};
-  std::int64_t confirmed_at{0};
   std::int64_t finish_requested_at{0};  // 卖家请求完成的时刻
 
   bool IsActive() const {

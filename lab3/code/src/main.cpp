@@ -7,7 +7,6 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-#include <vector>
 
 #include "trade/services.hpp"
 #include "trade/state_machine.hpp"
@@ -36,6 +35,7 @@ struct App {
   trade::ProductService products;
   ReservationService reservations;
   QueryService query;
+  Id seed_seller_id{0};  // 内置演示商品的卖家，统计时使用
 
   explicit App(const Clock* custom_clock = nullptr)
       : ctx(custom_clock),
@@ -243,9 +243,19 @@ bool RunCommand(App* app, const std::string& line) {
     std::cout << trade::ProductStateMachine::DescribeTable();
   } else if (cmd == "stats") {
     std::cout << "  商品总数：" << app->ctx.db.AllProducts().size() << "\n";
+    for (const auto& entry : app->query.CountByCategory()) {
+      std::cout << "    分类 " << entry.first << "：" << entry.second << " 件\n";
+    }
+    for (const auto& entry : app->query.CountByStatus()) {
+      std::cout << "    状态 " << trade::ToString(entry.first) << "：" << entry.second
+                << " 件\n";
+    }
     std::cout << "  预约成功率：" << RateText(app->query.ReservationSuccessRate())
               << "\n";
-    std::cout << "  日志条数：" << app->log.Count() << "\n";
+    std::cout << "  卖家预约次数："
+              << app->query.ReservationCountOf(app->seed_seller_id) << "\n";
+    std::cout << "  日志条数：" << app->log.Count() << "（写入失败 "
+              << app->log.failure_count() << "）\n";
   } else if (cmd == "log") {
     for (const auto& entry : app->log.Query(0)) {
       std::cout << "  #" << entry.id << " " << entry.action << "  "
@@ -265,6 +275,8 @@ void SeedApp(App* app) {
                                        "九成新，附原装接收器", 39900, "数码外设");
   app->products.AddImage(seller.value.id, seed.value.id, "img/cover.jpg", 820000, "jpg");
   app->products.SubmitForReview(seller.value.id, seed.value.id);
+  app->seed_seller_id = seller.value.id;
+  app->seed_seller_id = seller.value.id;
   auto boot = app->users.BootstrapAdmin("admin@nju.edu.cn", "admin123", "超级管理员");
   app->products.Approve(boot.value.id, seed.value.id);
 }
