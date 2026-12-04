@@ -2,6 +2,7 @@
 // 命令行入口：支持交互菜单与 --demo 演示脚本。
 // 图形界面不作强制要求，本实现选择 CLI，便于后续实验做自动化测试。
 
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -200,70 +201,115 @@ void PrintMenu() {
             << "  quit              退出\n";
 }
 
+
+// 交互命令分发：交互模式与脚本模式共用，避免两套实现走偏。
+bool RunCommand(App* app, const std::string& line) {
+  std::istringstream is(line);
+  std::string cmd;
+  is >> cmd;
+  if (cmd.empty()) {
+    return true;
+  }
+  if (cmd == "quit") {
+    return false;
+  } else if (cmd == "list") {
+    QueryService::Filter filter;
+    for (const auto& p : app->query.Search(filter)) {
+      PrintProduct(p);
+    }
+  } else if (cmd == "search") {
+    std::string keyword;
+    is >> keyword;
+    QueryService::Filter filter;
+    filter.keyword = keyword;
+    const auto hits = app->query.Search(filter);
+    std::cout << "  命中 " << hits.size() << " 条\n";
+    for (const auto& p : hits) {
+      PrintProduct(p);
+    }
+  } else if (cmd == "detail") {
+    Id id = 0;
+    is >> id;
+    const Product* p = app->products.Get(id);
+    if (p == nullptr) {
+      std::cout << "  商品不存在\n";
+    } else {
+      PrintProduct(*p);
+      std::cout << "    " << p->description << "\n";
+      const Reservation* r = app->ctx.db.ActiveReservationOf(id);
+      std::cout << "    当前有效预约：" << (r == nullptr ? "无" : "有") << "\n";
+    }
+  } else if (cmd == "state") {
+    std::cout << trade::ProductStateMachine::DescribeTable();
+  } else if (cmd == "stats") {
+    std::cout << "  商品总数：" << app->ctx.db.AllProducts().size() << "\n";
+    std::cout << "  预约成功率：" << RateText(app->query.ReservationSuccessRate())
+              << "\n";
+    std::cout << "  日志条数：" << app->log.Count() << "\n";
+  } else if (cmd == "log") {
+    for (const auto& entry : app->log.Query(0)) {
+      std::cout << "  #" << entry.id << " " << entry.action << "  "
+                << entry.from_status << " -> " << entry.to_status << "\n";
+    }
+  } else {
+    PrintMenu();
+  }
+  return true;
+}
+
+// 造一个可直接演示的初始状态。原地填充而非按值返回：
+// App 内含服务对象，服务持有指向 App 成员的指针，按值返回会让这些指针悬空。
+void SeedApp(App* app) {
+  auto seller = app->users.Register("13800000001", "pass1234", "李同学", Role::kSeller);
+  auto seed = app->products.CreateDraft(seller.value.id, "罗技 MX Master 3S 鼠标",
+                                       "九成新，附原装接收器", 39900, "数码外设");
+  app->products.AddImage(seller.value.id, seed.value.id, "img/cover.jpg", 820000, "jpg");
+  app->products.SubmitForReview(seller.value.id, seed.value.id);
+  auto boot = app->users.BootstrapAdmin("admin@nju.edu.cn", "admin123", "超级管理员");
+  app->products.Approve(boot.value.id, seed.value.id);
+}
+
 int RunInteractive() {
   App app;
-  auto seller = app.users.Register("13800000001", "pass1234", "李同学", Role::kSeller);
-  auto seed = app.products.CreateDraft(seller.value.id, "罗技 MX Master 3S 鼠标",
-                                       "九成新，附原装接收器", 39900, "数码外设");
-  app.products.AddImage(seller.value.id, seed.value.id, "img/cover.jpg", 820000, "jpg");
-  app.products.SubmitForReview(seller.value.id, seed.value.id);
-  auto boot = app.users.BootstrapAdmin("admin@nju.edu.cn", "admin123", "超级管理员");
-  app.products.Approve(boot.value.id, seed.value.id);
-
+  SeedApp(&app);
   std::cout << "校园二手交易系统（CLI）已就绪，内置 1 个演示商品。\n";
   PrintMenu();
 
   std::string line;
   while (std::getline(std::cin, line)) {
+    if (!line.empty() && line.back() == '\r') {
+      line.pop_back();
+    }
+    if (!RunCommand(&app, line)) {
+      break;
+    }
+  }
+  return 0;
+}
+
+// 脚本模式：逐行回显命令再执行，适合在窗口里完整演示一次会话。
+int RunScript(const std::string& path) {
+  std::ifstream input(path);
+  if (!input) {
+    std::cout << "无法打开脚本文件：" << path << "\n";
+    return 1;
+  }
+  App app;
+  SeedApp(&app);
+  std::cout << "校园二手交易系统（CLI）· 脚本模式：" << path << "\n";
+  std::string line;
+  while (std::getline(input, line)) {
+    if (!line.empty() && line.back() == '\r') {
+      line.pop_back();
+    }
     if (line.empty()) {
       continue;
     }
-    std::istringstream is(line);
-    std::string cmd;
-    is >> cmd;
-    if (cmd == "quit") {
+    std::cout << "\n> " << line << "\n";
+    if (!RunCommand(&app, line)) {
       break;
-    } else if (cmd == "list") {
-      QueryService::Filter filter;
-      for (const auto& p : app.query.Search(filter)) {
-        PrintProduct(p);
-      }
-    } else if (cmd == "search") {
-      std::string keyword;
-      is >> keyword;
-      QueryService::Filter filter;
-      filter.keyword = keyword;
-      const auto hits = app.query.Search(filter);
-      std::cout << "  命中 " << hits.size() << " 条\n";
-      for (const auto& p : hits) {
-        PrintProduct(p);
-      }
-    } else if (cmd == "detail") {
-      Id id = 0;
-      is >> id;
-      const Product* p = app.products.Get(id);
-      if (p == nullptr) {
-        std::cout << "  商品不存在\n";
-      } else {
-        PrintProduct(*p);
-        std::cout << "    " << p->description << "\n";
-        const Reservation* r = app.ctx.db.ActiveReservationOf(id);
-        std::cout << "    当前有效预约：" << (r == nullptr ? "无" : "有") << "\n";
-      }
-    } else if (cmd == "state") {
-      std::cout << trade::ProductStateMachine::DescribeTable();
-    } else if (cmd == "stats") {
-      std::cout << "  商品总数：" << app.ctx.db.AllProducts().size() << "\n";
-      std::cout << "  预约成功率：" << RateText(app.query.ReservationSuccessRate()) << "\n";
-      std::cout << "  日志条数：" << app.log.Count() << "\n";
-    } else if (cmd == "log") {
-      for (const auto& entry : app.log.Query(0)) {
-        std::cout << "  #" << entry.id << " " << entry.action << "  "
-                  << entry.from_status << " -> " << entry.to_status << "\n";
-      }
-    } else {
-      PrintMenu();
     }
+    std::cout.flush();
   }
   return 0;
 }
@@ -271,8 +317,12 @@ int RunInteractive() {
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc > 1 && std::string(argv[1]) == "--demo") {
+  std::string mode = argc > 1 ? argv[1] : "";
+  if (mode == "--demo") {
     return RunDemo();
+  }
+  if (mode == "--script" && argc > 2) {
+    return RunScript(argv[2]);
   }
   return RunInteractive();
 }

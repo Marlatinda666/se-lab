@@ -1,0 +1,7 @@
+list
+search 鼠标
+detail 3
+stats
+log
+state
+quit
