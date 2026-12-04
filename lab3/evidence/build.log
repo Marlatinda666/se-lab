@@ -1,0 +1,26 @@
+适用于 .NET Framework MSBuild 版本 17.13.19+0d9f5a35a
+
+适用于 .NET Framework MSBuild 版本 17.13.19+0d9f5a35a
+
+  1>Checking Build System
+  Building Custom Rule D:/软件工程/lab1/lab3/code/CMakeLists.txt
+  core.cpp
+  state_machine.cpp
+  log_service.cpp
+  user_service.cpp
+  product_service.cpp
+  reservation_service.cpp
+  query_service.cpp
+  正在生成代码...
+  trade_core.vcxproj -> D:\软件工程\lab1\lab3\code\build\Release\trade_core.lib
+  Building Custom Rule D:/软件工程/lab1/lab3/code/CMakeLists.txt
+  main.cpp
+  trade_cli.vcxproj -> D:\软件工程\lab1\lab3\code\build\Release\trade_cli.exe
+  Building Custom Rule D:/软件工程/lab1/lab3/code/CMakeLists.txt
+  test_main.cpp
+  test_state_machine.cpp
+  test_user.cpp
+  test_product.cpp
+  test_reservation.cpp
+  正在生成代码...
+  trade_tests.vcxproj -> D:\软件工程\lab1\lab3\code\build\Release\trade_tests.exe

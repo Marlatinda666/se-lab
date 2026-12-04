@@ -1,0 +1,37 @@
+@startuml UML状态图
+!pragma layout smetana
+skinparam dpi 180
+skinparam backgroundColor white
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide circle
+
+title 二手交易系统 商品状态图
+
+[*] --> 草稿 : 卖家创建商品
+草稿 --> 待审核 : 提交审核
+待审核 --> 已发布 : 管理员通过
+待审核 --> 已驳回 : 管理员驳回（需填原因）
+已驳回 --> 待审核 : 修改后重新提交
+已发布 --> 已预约 : 买家预约
+已预约 --> 已发布 : 取消预约（买家/卖家）
+已预约 --> 已成交 : 买家确认完成
+已预约 --> 已成交 : 卖家请求完成\n48 小时无异议自动完成
+已发布 --> 已下架 : 卖家下架
+已预约 --> 已下架 : 先取消预约再下架
+已发布 --> 违规下架 : 管理员违规处理
+已预约 --> 违规下架 : 管理员违规处理
+已成交 --> [*] : 终态
+已下架 --> [*] : 须重新提交审核
+违规下架 --> [*] : 须管理员复核
+
+note right of 已成交
+  终态：不可回退
+end note
+note right of 已下架
+  无直接出口：
+  不能直接重新发布
+end note
+@enduml
