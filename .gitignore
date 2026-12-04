@@ -9,3 +9,9 @@ lab2/preview/
 实验2_*.zip
 lab3/code/build/
 lab3/evidence/window-raw.png
+.vscode/
+*.pdb
+*.ilk
+*.obj
+*.exe
+*.lib
