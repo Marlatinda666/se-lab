@@ -3,10 +3,10 @@
   "backend": "native",
   "rasterEngine": "pdfium",
   "source": "saved",
-  "inputPath": "D:\\软件工程\\lab1\\lab3\\实验报告-模板.pdf",
-  "sourceSha256": "15f063c294cb986f2141435b7fd5e356e5d22d73cfcd970b1f2f95bec1dc6cb6",
+  "inputPath": "D:\\软件工程\\lab1\\lab3\\实验报告-模板-v2.pdf",
+  "sourceSha256": "27df7e815bc5ca078ae6a4450dcb49ce3401ce3f43ee1a21a474dbc55200725c",
   "dpi": 90,
-  "pageCount": 5,
+  "pageCount": 3,
   "images": [
     {
       "index": 1,
@@ -20,7 +20,7 @@
         "width": 793.7333333333333,
         "height": 1122.5333333333333
       },
-      "byteLength": 68276
+      "byteLength": 118094
     },
     {
       "index": 2,
@@ -34,7 +34,21 @@
         "width": 793.7333333333333,
         "height": 1122.5333333333333
       },
-      "byteLength": 61939
+      "byteLength": 114672
+    },
+    {
+      "index": 3,
+      "page": 3,
+      "path": "D:\\软件工程\\lab1\\lab3\\preview\\page-0003.png",
+      "width": 745,
+      "height": 1053,
+      "rectangle": {
+        "x": 0,
+        "y": 0,
+        "width": 793.7333333333333,
+        "height": 1122.5333333333333
+      },
+      "byteLength": 38043
     }
   ],
   "missingFonts": []

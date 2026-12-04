@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""生成实验三报告模板：章节骨架 + 已填好的数据表，正文留空由本人撰写。"""
+"""生成精简版实验三报告模板：五章，只保留任务书要求的内容。"""
 import os
 
 from docx import Document
@@ -10,19 +10,19 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "实验报告-模板.docx")
+OUT = os.path.join(HERE, os.environ.get("LAB3_TPL", "实验报告-模板.docx"))
 
 doc = Document()
 sec = doc.sections[0]
 sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
-sec.top_margin = sec.bottom_margin = Cm(2.4)
-sec.left_margin = sec.right_margin = Cm(2.6)
+sec.top_margin = sec.bottom_margin = Cm(2.3)
+sec.left_margin = sec.right_margin = Cm(2.5)
 
 normal = doc.styles["Normal"]
 normal.font.name = "宋体"
 normal.font.size = Pt(10.5)
 normal.element.rPr.rFonts.set(qn("w:eastAsia"), "宋体")
-normal.paragraph_format.line_spacing = 1.5
+normal.paragraph_format.line_spacing = 1.3
 normal.paragraph_format.space_after = Pt(4)
 
 
@@ -36,15 +36,15 @@ def set_cn(run, name="宋体", size=10.5, bold=False, color=None, italic=False):
         run.font.color.rgb = RGBColor(*color)
 
 
-for lvl, size in ((1, 15), (2, 12.5)):
+for lvl, size in ((1, 14), (2, 11.5)):
     st = doc.styles[f"Heading {lvl}"]
     st.font.name = "黑体"
     st.font.size = Pt(size)
     st.font.bold = True
     st.font.color.rgb = RGBColor(0, 0, 0)
     st.element.rPr.rFonts.set(qn("w:eastAsia"), "黑体")
-    st.paragraph_format.space_before = Pt(12 if lvl == 1 else 8)
-    st.paragraph_format.space_after = Pt(6)
+    st.paragraph_format.space_before = Pt(8 if lvl == 1 else 4)
+    st.paragraph_format.space_after = Pt(4)
 
 
 def h(text, level=1):
@@ -52,18 +52,10 @@ def h(text, level=1):
 
 
 def prompt(text):
-    """灰色斜体的写作提示，成文后请删除。"""
     par = doc.add_paragraph()
-    par.paragraph_format.left_indent = Pt(21)
-    par.paragraph_format.space_after = Pt(6)
-    set_cn(par.add_run("【待写】" + text), size=10, color=(0x88, 0x88, 0x88), italic=True)
+    par.paragraph_format.space_after = Pt(4)
+    set_cn(par.add_run("【待写】" + text), size=9.5, color=(0x99, 0x99, 0x99), italic=True)
     return par
-
-
-def blank(lines=3):
-    for _ in range(lines):
-        par = doc.add_paragraph()
-        par.paragraph_format.first_line_indent = Pt(21)
 
 
 def table(headers, rows, widths=None, font_size=9):
@@ -78,7 +70,7 @@ def table(headers, rows, widths=None, font_size=9):
         cell.text = ""
         par = cell.paragraphs[0]
         par.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        par.paragraph_format.space_after = Pt(2)
+        par.paragraph_format.space_after = Pt(1)
         set_cn(par.add_run(name), name="黑体", size=font_size, bold=True)
     trPr = t.rows[0]._tr.get_or_add_trPr()
     flag = OxmlElement("w:tblHeader")
@@ -89,7 +81,7 @@ def table(headers, rows, widths=None, font_size=9):
         for i, val in enumerate(row):
             cells[i].text = ""
             par = cells[i].paragraphs[0]
-            par.paragraph_format.space_after = Pt(2)
+            par.paragraph_format.space_after = Pt(1)
             set_cn(par.add_run(str(val)), size=font_size)
     for r in t.rows:
         r._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
@@ -101,130 +93,168 @@ def table(headers, rows, widths=None, font_size=9):
         for r in t.rows:
             for i, w in enumerate(widths):
                 r.cells[i].width = Cm(w)
-    doc.add_paragraph().paragraph_format.space_after = Pt(2)
+    doc.add_paragraph().paragraph_format.space_after = Pt(1)
     return t
 
 
-# ---------------------------------------------------------------- 封面
+def mono(lines, caption=None):
+    par = doc.add_paragraph()
+    par.paragraph_format.left_indent = Pt(10)
+    par.paragraph_format.space_after = Pt(6)
+    par.paragraph_format.line_spacing = 1.1
+    pPr = par._p.get_or_add_pPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:fill"), "F5F6F8")
+    pPr.append(shd)
+    for i, line in enumerate(lines):
+        run = par.add_run(line)
+        run.font.name = "Consolas"
+        run.font.size = Pt(8.5)
+        run._element.rPr.rFonts.set(qn("w:eastAsia"), "微软雅黑")
+        for t in run._element.iter(qn("w:t")):
+            t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+        if i < len(lines) - 1:
+            run.add_break()
+    if caption:
+        cap = doc.add_paragraph()
+        cap.paragraph_format.left_indent = Pt(10)
+        cap.paragraph_format.space_after = Pt(8)
+        set_cn(cap.add_run(caption), size=8.5, color=(0x66, 0x66, 0x66))
+
+
+# ---------------------------------------------------------------- 标题
 title = doc.add_paragraph()
 title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-title.paragraph_format.space_before = Pt(10)
-title.paragraph_format.space_after = Pt(4)
-set_cn(title.add_run("实验三　软件实现与构建"), name="黑体", size=22, bold=True)
+title.paragraph_format.space_before = Pt(4)
+title.paragraph_format.space_after = Pt(2)
+set_cn(title.add_run("实验三　软件实现与构建"), name="黑体", size=20, bold=True)
 
 sub = doc.add_paragraph()
 sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-sub.paragraph_format.space_after = Pt(18)
-set_cn(sub.add_run("校园二手交易系统（C++17 实现）"), name="黑体", size=14)
+sub.paragraph_format.space_after = Pt(6)
+set_cn(sub.add_run("校园二手交易系统（C++17）"), name="黑体", size=12)
 
 info = doc.add_paragraph()
 info.alignment = WD_ALIGN_PARAGRAPH.CENTER
-info.paragraph_format.space_after = Pt(20)
-set_cn(info.add_run("姓名：王龙翔　　学号：241220124　　课程：软件工程2026秋　　日期：2026-12-04"), size=10)
+info.paragraph_format.space_after = Pt(10)
+set_cn(info.add_run("王龙翔　241220124　软件工程2026秋　2026-12-04"), size=9.5)
 
 note = doc.add_paragraph()
-note.paragraph_format.space_after = Pt(12)
-set_cn(note.add_run("使用说明：灰色【待写】提示为写作提纲，成文后请删除；表格中的数据均已实测，可直接保留。"),
-       size=9.5, color=(0x88, 0x88, 0x88), italic=True)
+note.paragraph_format.space_after = Pt(6)
+set_cn(note.add_run("说明：灰色【待写】为提示，成文后删除；表格数据均为实测，可直接保留。"),
+       size=8.5, color=(0x99, 0x99, 0x99), italic=True)
 
-# ---------------------------------------------------------------- 1
-h("一、项目与实验目标", 1)
-prompt("说明本项目承接实验一的二手交易系统需求与实验二的设计；说明本次实现的语言选型（C++17）、"
-       "构建工具（CMake + MSVC）与总体目标；说明图形界面不作强制要求，故选择命令行界面。")
-blank(4)
+# ---------------------------------------------------------------- 一
+h("一、实现概述", 1)
+prompt("一段话说清：用什么语言、为什么选它；有无图形界面及原因。")
+prompt("一段话说清：从 UML 到代码是怎么落的——模块怎么分、状态机怎么表达。")
 
-# ---------------------------------------------------------------- 2
-h("二、从 UML 到代码", 1)
-h("2.1 模块划分", 2)
-prompt("对照实验二的组件图，说明六类服务与两个基础设施抽象的划分理由；说明为什么把状态机单独成文件。")
-blank(3)
-
-h("2.2 UML 与代码的对应关系", 2)
 table(
-    ["实验二 UML", "代码落点", "说明"],
+    ["模块", "代码位置", "职责"],
     [
-        ["类图", "include/trade/model.hpp", "六个实体 + 五个枚举"],
-        ["状态图", "src/state_machine.cpp", "14 条转换集中在一张 constexpr 表"],
-        ["组件图", "include/trade/services.hpp", "六类服务，依赖注入 Database 与 Clock"],
-        ["时序图", "src/reservation_service.cpp: Create()", "幂等 → 唯一预约 → 版本校验 → 状态联动"],
-        ["用例图", "src/main.cpp + 各服务方法", "每个用例对应一个服务方法"],
+        ["领域模型", "core.hpp / model.hpp", "六个实体、五个枚举、内存数据库"],
+        ["状态机", "state_machine.cpp", "八状态、14 条合法转换"],
+        ["服务层", "user / product / reservation / query / log_service.cpp", "五类业务服务"],
+        ["入口", "main.cpp", "交互模式、--demo、--script"],
+        ["测试", "tests/", "28 个用例 + 极简框架"],
     ],
-    widths=[3.2, 6.6, 6.0],
+    widths=[2.4, 8.0, 5.2],
 )
 
-h("2.3 关键实现", 2)
-prompt("挑 2–3 个点展开，建议：① 状态机用表驱动而非 switch；② 唯一有效预约与 24 小时幂等如何实现，"
-       "以及顺序为什么不能颠倒；③ 乐观锁版本号如何拦截旧页面操作；④ 时钟抽象如何让 48 小时自动完成可测。")
-blank(6)
+table(
+    ["实验二 UML", "代码落点"],
+    [
+        ["类图", "include/trade/model.hpp"],
+        ["状态图", "src/state_machine.cpp（14 条转换的 constexpr 表）"],
+        ["组件图", "include/trade/services.hpp（注入 Database 与 Clock）"],
+        ["时序图", "src/reservation_service.cpp: Create()"],
+        ["用例图", "src/main.cpp 的命令 + 各服务方法"],
+    ],
+    widths=[3.6, 12.0],
+)
 
-# ---------------------------------------------------------------- 3
-h("三、代码规模与构建运行", 1)
-h("3.1 规模", 2)
+# ---------------------------------------------------------------- 二
+h("二、规模与构建运行", 1)
 table(
     ["分类", "文件数", "总行数", "有效代码行"],
     [
-        ["include（头文件）", "4", "530", "364"],
-        ["src（实现）", "8", "1632", "1421"],
-        ["tests（用例）", "5", "549", "420"],
-        ["tests（夹具）", "2", "115", "90"],
+        ["include", "4", "530", "364"],
+        ["src", "8", "1632", "1421"],
+        ["tests", "7", "664", "510"],
         ["合计", "19", "2826", "2295"],
     ],
-    widths=[5.0, 2.6, 3.0, 3.4],
+    widths=[4.0, 2.6, 3.0, 3.4],
 )
-prompt("说明 >1500 行的要求已达到（有效 2295 行）；说明统计口径（不含注释行）。")
-blank(2)
+prompt("一句说明统计口径（是否含空行与注释）；一句说明是否达到 1500 行要求。")
 
-h("3.2 构建与运行", 2)
-prompt("贴出 cmake 配置与构建命令、编译器版本、构建成功的关键输出；说明可执行文件位置。")
-blank(4)
+mono([
+    "cmake -S . -B build -G \"Visual Studio 17 2022\" -A x64",
+    "cmake --build build --config Release",
+    ".\\build\\Release\\trade_tests.exe",
+    ".\\build\\Release\\trade_cli.exe --demo",
+], "构建与运行命令")
 
-h("3.3 测试结果", 2)
-prompt("说明 28 个单元测试的分组与覆盖点，贴出最后的汇总行（共 28 个用例，失败 0 个）。"
-       "建议列出 3–4 个最有价值的用例及它验证的业务规则。")
-blank(4)
+prompt("贴 build.log 的关键几行（各源文件编译 + 链接成功），并说明编译器版本。")
+prompt("贴运行结果：--demo 输出节选，或插入终端窗口截图（evidence/cli-live.png）。")
 
-# ---------------------------------------------------------------- 4
-h("四、代码风格检查与整改", 1)
-prompt("说明使用 cpplint（Google C++ Style）检查，命令与参数；说明首轮 47 个告警、整改后 0 告警。")
-blank(3)
+# ---------------------------------------------------------------- 三
+h("三、测试与代码质量", 1)
 table(
-    ["问题类别", "数量", "处理方式"],
+    ["模块", "用例数", "覆盖点"],
     [
-        ["build/header_guard", "12", "保护宏改为路径式 LAB3_CODE_INCLUDE_TRADE_CORE_HPP_"],
-        ["build/include_what_you_use", "16", "补齐 <string> <vector> <map> <utility> 等直接依赖"],
-        ["build/include_order", "13", "自身头 → C++ 系统头 → 其他项目头"],
-        ["build/include_subdir", "6", "测试头改为 tests/harness.hpp 写法，CMake 增设 include 路径"],
+        ["状态机", "4", "合法/非法转换、终态、须重新审核"],
+        ["用户", "6", "注册登录、重复账号、锁定、管理员引导"],
+        ["商品", "8", "发布流程、驳回原因、越权、版本号、图片规则、下架限制"],
+        ["预约", "10", "唯一预约、幂等、旧版本、确认完成、48 小时自动完成"],
+        ["合计", "28", "全部通过"],
     ],
-    widths=[4.6, 2.0, 9.2],
+    widths=[2.4, 2.2, 11.0],
 )
-prompt("补充：整改过程中遇到的具体问题，例如自动补 include 反而破坏了顺序，如何二次修正。")
-blank(3)
+prompt("挑 2–3 条最有价值的用例，说明它验证了实验一哪条需求。")
 
-# ---------------------------------------------------------------- 5
-h("五、AI 辅助实现过程", 1)
-prompt("按任务书要求写：让大模型做了什么、生成内容是否符合预期、不符合时怎么处理。"
-       "建议用素材包第六节的四处真实错误作为案例，说明“生成 → 测试 → 修正”的闭环。")
-blank(6)
-
-# ---------------------------------------------------------------- 6
-h("六、Git 管理", 1)
-prompt("说明本地仓库与远程仓库（GitHub）、分支与标签策略；贴出 git log 关键提交。")
-blank(3)
 table(
-    ["提交", "标签", "内容"],
+    ["cpplint 问题类别", "数量", "处理方式"],
     [
-        ["10cc227", "lab3-code", "实验三：C++ 实现（领域模型/六类服务/CLI/28 个单元测试）"],
-        ["5eb29ef", "lab2-final", "实验二定稿"],
-        ["437da0b", "lab2-ai-draft", "实验二 AI 初稿"],
+        ["header_guard", "12", "保护宏改为路径式"],
+        ["include_what_you_use", "16", "补齐缺失的标准库头"],
+        ["include_order", "13", "自身头 → 系统头 → 项目头"],
+        ["include_subdir", "6", "测试头改 tests/ 写法"],
     ],
-    widths=[2.8, 3.4, 9.6],
+    widths=[4.6, 2.0, 9.0],
 )
+prompt("一句总结：首轮 47 个告警整改为 0。")
 
-# ---------------------------------------------------------------- 7
-h("七、不足与改进", 1)
-prompt("如实写：当前为内存数据库、无持久化；并发仅在单进程内用查询保证，未加真正的行锁；"
-       "未做 Web 层与图形界面；统计口径仍需细化。")
-blank(3)
+# ---------------------------------------------------------------- 四
+h("四、AI 辅助实现", 1)
+prompt("说清：让 AI 做了什么、你怎么检查生成的代码、哪一次不符合预期、你如何修正。")
+
+table(
+    ["缺陷", "发现手段", "修法"],
+    [
+        ["幂等判断顺序错（重复提交被误判）", "单元测试", "幂等前置到状态判断之前"],
+        ["App 成员初始化顺序错", "读代码", "重排成员声明"],
+        ["测试框架返回 const 引用却被赋值", "编译器", "改为非 const 引用"],
+        ["无预约时成功率显示 -1%", "手工运行", "新增格式化函数，-1 显示为 —"],
+    ],
+    widths=[7.0, 2.6, 6.0],
+)
+prompt("两句话的结论：四类缺陷需要四种手段，说明测试与运行各自不可替代。")
+
+# ---------------------------------------------------------------- 五
+h("五、版本管理与不足", 1)
+table(
+    ["提交", "内容"],
+    [
+        ["10cc227（tag: lab3-code）", "初版实现：领域模型、五类服务、CLI、28 个测试"],
+        ["8b62ef9", "修复显示 -1% 的问题"],
+        ["8108656", "清理死代码与重复逻辑"],
+        ["28be933", "重构报告素材与证据"],
+    ],
+    widths=[5.4, 10.2],
+)
+prompt("一句说明远程仓库地址与分支。")
+prompt("三条不足，建议从：内存存储无持久化 / 无真正并发锁 / 无图形界面 中选，并结合实验四的测试计划。")
 
 doc.save(OUT)
 print("saved:", OUT)
