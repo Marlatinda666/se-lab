@@ -60,6 +60,16 @@ void PrintResult(const std::string& label, bool ok, ErrorCode code,
   std::cout << "\n";
 }
 
+// 成功率：分母为 0 时返回 -1，展示为“—”，避免出现 -1% 这种误导性数值。
+std::string RateText(double value) {
+  if (value < 0) {
+    return "—（暂无预约）";
+  }
+  std::ostringstream os;
+  os << std::fixed << std::setprecision(1) << value << "%";
+  return os.str();
+}
+
 void PrintProduct(const Product& p) {
   std::cout << "    #" << p.id << " " << p.title << "  " << Money(p.price_cents)
             << "  [" << trade::ToString(p.status) << "]  版本 v" << p.version
@@ -173,8 +183,8 @@ int RunDemo() {
     std::cout << "    " << trade::ToString(entry.first) << " : " << entry.second
               << "\n";
   }
-  std::cout << "    预约成功率：" << std::fixed << std::setprecision(1)
-            << app.query.ReservationSuccessRate() << "%\n";
+  std::cout << "    预约成功率：" << RateText(app.query.ReservationSuccessRate())
+            << "\n";
   std::cout << "    操作日志条数：" << app.log.Count() << "\n";
   return 0;
 }
@@ -244,7 +254,7 @@ int RunInteractive() {
       std::cout << trade::ProductStateMachine::DescribeTable();
     } else if (cmd == "stats") {
       std::cout << "  商品总数：" << app.ctx.db.AllProducts().size() << "\n";
-      std::cout << "  预约成功率：" << app.query.ReservationSuccessRate() << "%\n";
+      std::cout << "  预约成功率：" << RateText(app.query.ReservationSuccessRate()) << "\n";
       std::cout << "  日志条数：" << app.log.Count() << "\n";
     } else if (cmd == "log") {
       for (const auto& entry : app.log.Query(0)) {
